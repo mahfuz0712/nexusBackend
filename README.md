@@ -32,7 +32,7 @@ Nexus Backend does **not** create routes, models, authentication, authorisation,
 | Item | Details |
 |---|---|
 | Package | `nexus-backend` |
-| Current package version | `1.2.0` |
+| Current package version | `1.1.6` |
 | License | MIT |
 | Parent project | Nexus JS |
 | Primary language | TypeScript |
@@ -432,7 +432,7 @@ interface SendMailResult {
 
 `sendMail` resolves to `{ ok: true }` when Resend accepts the request, or `{ ok: false, error }` when the provider returns an error or the request throws -- `error` is the provider's own message (Resend's `response.error.message`, or a thrown transport error's `message`), not a generic string. The failure is still logged with `console.error` either way, but you no longer have to go read the logs to find out *why* a send failed: check `result.ok` and, on failure, use `result.error` instead of a hardcoded message.
 
-> **Breaking change in 1.2.0:** `sendMail` used to resolve to a plain `boolean`. It now resolves to `SendMailResult` (`{ ok, error? }`). Update any call site that did `if (!(await mailer.sendMail(...)))` to `const result = await mailer.sendMail(...); if (!result.ok) { ... }`, and use `result.error` wherever you want to show or log the real reason instead of a guessed one.
+> **Breaking change in 1.1.6:** `sendMail` used to resolve to a plain `boolean`. It now resolves to `SendMailResult` (`{ ok, error? }`). Update any call site that did `if (!(await mailer.sendMail(...)))` to `const result = await mailer.sendMail(...); if (!result.ok) { ... }`, and use `result.error` wherever you want to show or log the real reason instead of a guessed one.
 
 ### File uploads
 
@@ -570,7 +570,7 @@ Confirm that `app.use(...errorMiddleware)` is registered after every route. Also
 
 ### Email sending fails (`sendMail` resolves to `{ ok: false }`)
 
-Check `result.error` first -- as of 1.2.0 it carries the provider's own reason (for example, an unverified sending domain), the same text that used to only appear in the server logs via `console.error`. Also check the Resend API key, sender-domain configuration, and recipient address.
+Check `result.error` first -- as of 1.1.6 it carries the provider's own reason (for example, an unverified sending domain), the same text that used to only appear in the server logs via `console.error`. Also check the Resend API key, sender-domain configuration, and recipient address.
 
 ### File uploads consume too much memory
 
