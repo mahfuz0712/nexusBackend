@@ -32,7 +32,7 @@ Nexus Backend does **not** create routes, models, authentication, authorisation,
 | Item | Details |
 |---|---|
 | Package | `nexus-backend` |
-| Current package version | `1.1.4` |
+| Current package version | `1.1.6` |
 | License | MIT |
 | Parent project | Nexus JS |
 | Primary language | TypeScript |
@@ -188,6 +188,7 @@ import {
   successResponse,
   uploader,
 } from "nexus-backend";
+import type { SendMailResult } from "nexus-backend";
 ```
 
 ### Response helpers
@@ -395,11 +396,17 @@ const mailer = new Mailer({
   fromEmail: "noreply@myapp.com",
 });
 
-const sent = await mailer.sendMail({
+const result = await mailer.sendMail({
   to: "user@example.com",
   subject: "Welcome",
   body: "<p>Thanks for signing up.</p>",
 });
+
+if (!result.ok) {
+  // result.error is the provider's own reason, e.g.
+  // "The myapp.com domain is not verified." -- not just a boolean.
+  throw new NexusError(result.error ?? "Could not send the email", 502);
+}
 ```
 
 Configuration types:
@@ -416,9 +423,16 @@ interface EmailOptions {
   subject: string;
   body: string;
 }
+
+interface SendMailResult {
+  ok: boolean;
+  error?: string; // present only when ok is false
+}
 ```
 
-`sendMail` returns `true` when Resend accepts the request and `false` when the provider returns an error or the request fails. It logs the failure instead of throwing, so check the returned boolean.
+`sendMail` resolves to `{ ok: true }` when Resend accepts the request, or `{ ok: false, error }` when the provider returns an error or the request throws -- `error` is the provider's own message (Resend's `response.error.message`, or a thrown transport error's `message`), not a generic string. The failure is still logged with `console.error` either way, but you no longer have to go read the logs to find out *why* a send failed: check `result.ok` and, on failure, use `result.error` instead of a hardcoded message.
+
+> **Breaking change in 1.1.6:** `sendMail` used to resolve to a plain `boolean`. It now resolves to `SendMailResult` (`{ ok, error? }`). Update any call site that did `if (!(await mailer.sendMail(...)))` to `const result = await mailer.sendMail(...); if (!result.ok) { ... }`, and use `result.error` wherever you want to show or log the real reason instead of a guessed one.
 
 ### File uploads
 
@@ -554,9 +568,9 @@ Confirm that `app.use(...errorMiddleware)` is registered after every route. Also
 
 `Cache` and `cacheMemory` are in-memory and process-local. Use a shared cache service when running multiple application instances.
 
-### Email sending returns `false`
+### Email sending fails (`sendMail` resolves to `{ ok: false }`)
 
-Check the Resend API key, sender-domain configuration, recipient address, and the logged provider error.
+Check `result.error` first -- as of 1.1.6 it carries the provider's own reason (for example, an unverified sending domain), the same text that used to only appear in the server logs via `console.error`. Also check the Resend API key, sender-domain configuration, and recipient address.
 
 ### File uploads consume too much memory
 
