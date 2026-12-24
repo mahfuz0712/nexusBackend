@@ -1,6 +1,6 @@
 {
   "name": "nexus-backend",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "Backend utility library for Express.js",
   "author": {
     "name": "Mohammad Mahfuz Rahman",
@@ -28,12 +28,12 @@
     "build": "tsup"
   },
   "peerDependencies": {
-    "axios": "^1.16.1",
+    "axios": "^1.22.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
     "express": "^5.0.6",
-    "helmet": "^8.1.0",
+    "helmet": "^8.1.0 || ^9.0.0",
     "mongoose": "^9.12.0",
     "morgan": "^1.10.1",
     "multer": "^2.1.1",
@@ -46,10 +46,10 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.1.0",
-    "@types/node": "^26.6.6",
-    "@typescript/typescript6": "^6.0.2",
+    "@types/node": "^26.6.12",
     "tsup": "^9.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
