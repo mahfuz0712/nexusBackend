@@ -25,7 +25,6 @@ class Mailer {
     console.log(`From: "${this.config.brandName}" <${this.config.fromEmail}>`);
     console.log(`To: ${to}`);
     console.log(`Subject: ${subject}`);
-    console.log(`Body: ${body}`);
 
     try {
       const response = await this.config.smtpProvider.emails.send({
